@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<infinispan xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="urn:infinispan:config:13.0 http://www.infinispan.org/schemas/infinispan-config-13.0.xsd"
+            xmlns="urn:infinispan:config:13.0">
+
+    <cache-container name="keycloak">
+        <transport cluster="keycloak-cluster" stack="kubernetes"/>
+
+        <replicated-cache-configuration name="sessions-config">
+            <memory max-count="10000" when-full="REMOVE"/>
+            <expiration lifespan="3600000" max-idle="1800000"/>
+        </replicated-cache-configuration>
+
+        <replicated-cache-configuration name="authenticationSessions-config">
+            <memory max-count="10000" when-full="REMOVE"/>
+            <expiration lifespan="300000" max-idle="300000"/>
+        </replicated-cache-configuration>
+
+        <replicated-cache-configuration name="offlineSessions-config">
+            <memory max-count="-1" when-full="REMOVE"/>
+        </replicated-cache-configuration>
+
+        <replicated-cache-configuration name="clientSessions-config">
+            <memory max-count="10000" when-full="REMOVE"/>
+            <expiration lifespan="3600000" max-idle="1800000"/>
+        </replicated-cache-configuration>
+
+        <replicated-cache-configuration name="offlineClientSessions-config">
+            <memory max-count="-1" when-full="REMOVE"/>
+        </replicated-cache-configuration>
+
+        <replicated-cache-configuration name="loginFailures-config">
+            <memory max-count="10000" when-full="REMOVE"/>
+            <expiration lifespan="900000" max-idle="900000"/>
+        </replicated-cache-configuration>
+
+        <replicated-cache name="realms" configuration="replicated-cache"/>
+        <replicated-cache name="users" configuration="replicated-cache"/>
+
+        <replicated-cache name="sessions" configuration="sessions-config"/>
+        <replicated-cache name="authenticationSessions" configuration="authenticationSessions-config"/>
+        <replicated-cache name="offlineSessions" configuration="offlineSessions-config"/>
+        <replicated-cache name="clientSessions" configuration="clientSessions-config"/>
+        <replicated-cache name="offlineClientSessions" configuration="offlineClientSessions-config"/>
+        <replicated-cache name="loginFailures" configuration="loginFailures-config"/>
+
+        <remote-store
+            cache="sessions"
+            shared="true"
+            preload="false"
+            passivation="false"
+            purge="false"
+            segmented="false"
+            raw-values="true">
+            <property name="rawValues">true</property>
+            <property name="marshaller">org.keycloak.cluster.infinispan.KeycloakHotRodMarshallerFactory</property>
+            <remote-server host="redis" port="6379"/>
+            <connection-pool max-active="10" exhausted-action="CREATE_NEW"/>
+        </remote-store>
+    </cache-container>
+</infinispan>

@@ -1,0 +1,31 @@
+name: A workflow for my my Hello World file
+on:
+  pull_request:
+jobs:
+  build:
+    name: hello action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run lint test
+        run: echo "Hello, GitHub Actions! I'm learning CI/CD"
+
+      - name: print Github Context
+        run: |
+          echo "Repository: ${{ github.repository }}"
+          echo "Branch: ${{ github.ref }}"
+          echo "Event: ${{github.event_name}}"
+
+  eslintCheck:
+    name: I use eslint to check format
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo " i run npm run lint"
+
+  CleanCode:
+    needs: [build, eslintCheck]
+    name: Lint Code
+    runs-on: ubuntu-latest
+    steps:
+      - name: script npm
+        run: echo "E lint code"
