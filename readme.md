@@ -1,4 +1,4 @@
-# Setup Guide
+# Setup Guide Version 1.0
 
 ## Environment Configuration
 
